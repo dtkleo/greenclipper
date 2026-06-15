@@ -15,6 +15,7 @@ Package.pins
 
 # Xcode user data
 *.xcuserstate
+xcuserdata/
 *.xcuserdata/
 
 # Build products
