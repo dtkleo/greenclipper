@@ -24,6 +24,11 @@ xcuserdata/
 *.dSYM.zip
 *.dSYM
 
+# Generated app-icon assets
+scripts/AppIcon.icns
+scripts/icon_1024.png
+scripts/AppIcon.iconset
+
 # Playgrounds
 timeline.xctimeline
 playground.xcworkspace
