@@ -55,9 +55,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(regionItem)
         menu.addItem(lastRegionItem)
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(aboutItem)
-        menu.addItem(NSMenuItem.separator())
         menu.addItem(settingsItem)
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(aboutItem)
         menu.addItem(NSMenuItem.separator())
         menu.addItem(quitItem)
 
@@ -108,22 +108,38 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showAbout() {
         if aboutWindow == nil {
-            let contentView = AboutView()
+            let contentView = AboutView { [weak self] isExpanded in
+                self?.resizeAboutWindow(expanded: isExpanded)
+            }
 
             aboutWindow = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 380, height: 240),
-                styleMask: [.titled, .closable],
+                contentRect: centeredAboutFrame(expanded: false),
+                styleMask: [.titled, .closable, .resizable],
                 backing: .buffered,
                 defer: false
             )
             aboutWindow?.title = "About GreenClipper"
             aboutWindow?.contentView = NSHostingView(rootView: contentView)
             aboutWindow?.isReleasedWhenClosed = false
-            aboutWindow?.center()
         }
 
         aboutWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func centeredAboutFrame(expanded: Bool) -> NSRect {
+        let size = NSSize(width: 600, height: expanded ? 580 : 240)
+        guard let screen = NSScreen.main else {
+            return NSRect(origin: .zero, size: size)
+        }
+        let visibleFrame = screen.visibleFrame
+        let x = visibleFrame.midX - size.width / 2
+        let y = visibleFrame.midY - size.height / 2
+        return NSRect(x: x, y: y, width: size.width, height: size.height)
+    }
+
+    private func resizeAboutWindow(expanded: Bool) {
+        aboutWindow?.setFrame(centeredAboutFrame(expanded: expanded), display: true, animate: true)
     }
 
     private func handleCaptureResult(_ result: CaptureResult) {

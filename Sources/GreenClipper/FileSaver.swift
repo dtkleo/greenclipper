@@ -33,7 +33,7 @@ struct FileSaver {
         settings.captureCounter += 1
 
         let fileURL = folderURL.appendingPathComponent(filename).appendingPathExtension(settings.imageFormat.fileExtension)
-        let data = try encode(image: image, format: settings.imageFormat)
+        let data = try encode(image: image, format: settings.imageFormat, settings: settings)
         do {
             try data.write(to: fileURL)
         } catch {
@@ -41,7 +41,7 @@ struct FileSaver {
         }
     }
 
-    private static func encode(image: NSImage, format: ImageFormat) throws -> Data {
+    private static func encode(image: NSImage, format: ImageFormat, settings: Settings) throws -> Data {
         // Prefer the bitmap representation that already carries the captured
         // pixels. Falling back to image.cgImage(...) can create a resampled
         // image depending on the NSImage's size and backing scale.
@@ -63,10 +63,7 @@ struct FileSaver {
             properties = [:]
         case .jpeg:
             fileType = .jpeg
-            properties = [.compressionFactor: 0.9]
-        case .tiff:
-            fileType = .tiff
-            properties = [:]
+            properties = [.compressionFactor: Double(settings.jpegQuality.rawValue) / 100.0]
         }
 
         guard let data = bitmap.representation(using: fileType, properties: properties) else {

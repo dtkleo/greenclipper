@@ -8,7 +8,7 @@ A minimal macOS screenshot utility inspired by Greenshot. It lives in the menu b
 - **Capture region** — drag a selection box over the area you want.
 - **Capture last region** — repeat the previous selection without drawing it again.
 - **Configurable filename patterns** with date/time/counter placeholders.
-- **Save to file** with configurable folder and image format (PNG, JPEG, TIFF).
+- **Save to file** with configurable folder and image format (PNG or JPEG, with adjustable JPEG quality).
 - **Copy to clipboard** automatically (toggle in settings).
 - **Play a capture sound** (toggle in settings).
 - **Dock icon toggle** — run as a menu-bar-only app or with a Dock icon.

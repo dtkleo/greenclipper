@@ -4,7 +4,6 @@ import AppKit
 enum ImageFormat: String, CaseIterable, Identifiable {
     case png = "png"
     case jpeg = "jpg"
-    case tiff = "tiff"
 
     var id: String { rawValue }
 
@@ -12,11 +11,26 @@ enum ImageFormat: String, CaseIterable, Identifiable {
         switch self {
         case .png: return "public.png"
         case .jpeg: return "public.jpeg"
-        case .tiff: return "public.tiff"
         }
     }
 
     var fileExtension: String { rawValue }
+}
+
+enum JPEGQuality: Int, CaseIterable, Identifiable {
+    case low = 60
+    case medium = 80
+    case high = 90
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .low: return "Low"
+        case .medium: return "Medium"
+        case .high: return "High"
+        }
+    }
 }
 
 final class Settings: ObservableObject {
@@ -28,6 +42,7 @@ final class Settings: ObservableObject {
         static let saveFolder = "saveFolder"
         static let filenamePattern = "filenamePattern"
         static let imageFormat = "imageFormat"
+        static let jpegQuality = "jpegQuality"
         static let copyToClipboard = "copyToClipboard"
         static let playSound = "playSound"
         static let showDockIcon = "showDockIcon"
@@ -45,6 +60,10 @@ final class Settings: ObservableObject {
 
     @Published var imageFormat: ImageFormat {
         didSet { defaults.set(imageFormat.rawValue, forKey: Keys.imageFormat) }
+    }
+
+    @Published var jpegQuality: JPEGQuality {
+        didSet { defaults.set(jpegQuality.rawValue, forKey: Keys.jpegQuality) }
     }
 
     @Published var copyToClipboard: Bool {
@@ -91,6 +110,7 @@ final class Settings: ObservableObject {
         self.saveFolder = defaults.string(forKey: Keys.saveFolder) ?? FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first?.path ?? NSHomeDirectory()
         self.filenamePattern = defaults.string(forKey: Keys.filenamePattern) ?? "GreenClipper_{yyyy-MM-dd}_{nnn}"
         self.imageFormat = ImageFormat(rawValue: defaults.string(forKey: Keys.imageFormat) ?? "png") ?? .png
+        self.jpegQuality = JPEGQuality(rawValue: defaults.integer(forKey: Keys.jpegQuality)) ?? .high
         self.copyToClipboard = defaults.object(forKey: Keys.copyToClipboard) as? Bool ?? true
         self.playSound = defaults.object(forKey: Keys.playSound) as? Bool ?? true
         self.showDockIcon = defaults.object(forKey: Keys.showDockIcon) as? Bool ?? false

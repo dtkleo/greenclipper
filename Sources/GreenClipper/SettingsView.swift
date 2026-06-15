@@ -53,15 +53,34 @@ struct SettingsView: View {
             .labeledContentStyle(.customLabelHidden)
 
             LabeledContent("Image format") {
-                Picker("", selection: $settings.imageFormat) {
-                    ForEach(ImageFormat.allCases) { format in
-                        Text(format.rawValue.uppercased()).tag(format)
+                HStack(spacing: 12) {
+                    Picker("", selection: $settings.imageFormat) {
+                        ForEach(ImageFormat.allCases) { format in
+                            Text(format.rawValue.uppercased()).tag(format)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 140, alignment: .trailing)
+                    .tooltip("Select the image format for saved screenshots")
+
+                    if settings.imageFormat == .jpeg {
+                        HStack(spacing: 6) {
+                            Text("JPEG quality")
+
+                            Picker("", selection: $settings.jpegQuality) {
+                                ForEach(JPEGQuality.allCases) { quality in
+                                    Text(quality.title).tag(quality)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .frame(width: 150)
+                            .tooltip("Choose JPEG compression quality")
+                        }
+                        .transition(.opacity.combined(with: .move(edge: .leading)))
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 180, alignment: .trailing)
-                .tooltip("Select the image format for saved screenshots")
             }
 
             LabeledContent("Save folder") {
