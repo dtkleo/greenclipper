@@ -7,6 +7,7 @@ A minimal macOS screenshot utility inspired by Greenshot. It lives in the menu b
 - **Capture full screen** — captures the display currently under the mouse cursor.
 - **Capture region** — drag a selection box over the area you want.
 - **Capture last region** — repeat the previous selection without drawing it again.
+- **Time-lapse capture** — take repeated screenshots at a configurable interval for a configurable duration. Source can be full screen, the last-used region, or a freshly selected region.
 - **Configurable filename patterns** with date/time/counter placeholders.
 - **Save to file** with configurable folder and image format (PNG or JPEG, with adjustable JPEG quality).
 - **Copy to clipboard** automatically (toggle in settings).
@@ -68,6 +69,8 @@ Default shortcuts:
 | Capture full screen | `Cmd + Shift + 8` |
 | Capture region | `Cmd + Shift + 9` |
 | Capture last region | `Cmd + Shift + 0` |
+| Start time-lapse | `Ctrl + Shift + Cmd + 9` |
+| Stop time-lapse | `Ctrl + Shift + Cmd + 0` |
 
 Open **Settings → Shortcuts** to change them. Click a shortcut field, press the desired key combination, then press **Return**. Use the circular-arrow button next to each field to reset to the default shortcut.
 
@@ -108,6 +111,7 @@ GreenClipper_{yyyyMMdd}_{HHmmss}
 | `ClipboardExporter.swift` | Copies `NSImage` to the general pasteboard. |
 | `SoundManager.swift` | Plays a system sound after capture. |
 | `KeyboardShortcuts+Names.swift` | Global shortcut name definitions. |
+| `TimeLapseController.swift` | Schedules repeated time-lapse captures. |
 | `TooltipModifier.swift` | NSView-backed tooltip helper. |
 
 ## Licence

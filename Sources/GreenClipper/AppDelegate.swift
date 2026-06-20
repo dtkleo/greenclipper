@@ -31,6 +31,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyUp(for: .captureLastRegion) { [weak self] in
             self?.captureLastRegion()
         }
+        KeyboardShortcuts.onKeyUp(for: .startTimeLapse) { [weak self] in
+            self?.startTimeLapse()
+        }
+        KeyboardShortcuts.onKeyUp(for: .stopTimeLapse) { [weak self] in
+            self?.stopTimeLapse()
+        }
     }
 
     private func buildMenu() {
@@ -42,11 +48,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         regionItem.setShortcut(for: .captureRegion)
         let lastRegionItem = NSMenuItem(title: "Capture Last Region", action: #selector(captureLastRegion), keyEquivalent: "")
         lastRegionItem.setShortcut(for: .captureLastRegion)
+        let startTimeLapseItem = NSMenuItem(title: "Start Time-Lapse", action: #selector(startTimeLapse), keyEquivalent: "")
+        startTimeLapseItem.setShortcut(for: .startTimeLapse)
+        let stopTimeLapseItem = NSMenuItem(title: "Stop Time-Lapse", action: #selector(stopTimeLapse), keyEquivalent: "")
+        stopTimeLapseItem.setShortcut(for: .stopTimeLapse)
         let aboutItem = NSMenuItem(title: "About GreenClipper", action: #selector(showAbout), keyEquivalent: "")
         let settingsItem = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
         let quitItem = NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
-        for item in [fullScreenItem, regionItem, lastRegionItem, aboutItem, settingsItem] {
+        for item in [fullScreenItem, regionItem, lastRegionItem, startTimeLapseItem, stopTimeLapseItem, aboutItem, settingsItem] {
             item.target = self
         }
         quitItem.target = NSApp
@@ -54,6 +64,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(fullScreenItem)
         menu.addItem(regionItem)
         menu.addItem(lastRegionItem)
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(startTimeLapseItem)
+        menu.addItem(stopTimeLapseItem)
         menu.addItem(NSMenuItem.separator())
         menu.addItem(settingsItem)
         menu.addItem(NSMenuItem.separator())
@@ -88,10 +101,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func showSettings() {
         if settingsWindow == nil {
             let contentView = SettingsView()
-                .frame(minWidth: 550, maxWidth: 750, minHeight: 500, maxHeight: 520)
+                .frame(minWidth: 550, maxWidth: 750, minHeight: 500)
 
             settingsWindow = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 650, height: 500),
+                contentRect: NSRect(x: 0, y: 0, width: 650, height: 710),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
@@ -104,6 +117,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         settingsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func startTimeLapse() {
+        TimeLapseController.shared.start()
+    }
+
+    @objc private func stopTimeLapse() {
+        TimeLapseController.shared.stop()
     }
 
     @objc private func showAbout() {

@@ -33,6 +33,22 @@ enum JPEGQuality: Int, CaseIterable, Identifiable {
     }
 }
 
+enum TimeLapseSource: String, CaseIterable, Identifiable {
+    case fullScreen = "fullScreen"
+    case lastRegion = "lastRegion"
+    case setRegion = "setRegion"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .fullScreen: return "Full Screen"
+        case .lastRegion: return "Last Region"
+        case .setRegion: return "Set Region"
+        }
+    }
+}
+
 final class Settings: ObservableObject {
     static let shared = Settings()
 
@@ -48,6 +64,13 @@ final class Settings: ObservableObject {
         static let showDockIcon = "showDockIcon"
         static let lastCaptureRect = "lastCaptureRect"
         static let captureCounter = "captureCounter"
+        static let timeLapseSource = "timeLapseSource"
+        static let timeLapseIntervalHours = "timeLapseIntervalHours"
+        static let timeLapseIntervalMinutes = "timeLapseIntervalMinutes"
+        static let timeLapseIntervalSeconds = "timeLapseIntervalSeconds"
+        static let timeLapseDurationHours = "timeLapseDurationHours"
+        static let timeLapseDurationMinutes = "timeLapseDurationMinutes"
+        static let timeLapseDurationSeconds = "timeLapseDurationSeconds"
     }
 
     @Published var saveFolder: String {
@@ -76,6 +99,34 @@ final class Settings: ObservableObject {
 
     @Published var showDockIcon: Bool {
         didSet { defaults.set(showDockIcon, forKey: Keys.showDockIcon) }
+    }
+
+    @Published var timeLapseSource: TimeLapseSource {
+        didSet { defaults.set(timeLapseSource.rawValue, forKey: Keys.timeLapseSource) }
+    }
+
+    @Published var timeLapseIntervalHours: Int {
+        didSet { defaults.set(timeLapseIntervalHours, forKey: Keys.timeLapseIntervalHours) }
+    }
+
+    @Published var timeLapseIntervalMinutes: Int {
+        didSet { defaults.set(timeLapseIntervalMinutes, forKey: Keys.timeLapseIntervalMinutes) }
+    }
+
+    @Published var timeLapseIntervalSeconds: Int {
+        didSet { defaults.set(timeLapseIntervalSeconds, forKey: Keys.timeLapseIntervalSeconds) }
+    }
+
+    @Published var timeLapseDurationHours: Int {
+        didSet { defaults.set(timeLapseDurationHours, forKey: Keys.timeLapseDurationHours) }
+    }
+
+    @Published var timeLapseDurationMinutes: Int {
+        didSet { defaults.set(timeLapseDurationMinutes, forKey: Keys.timeLapseDurationMinutes) }
+    }
+
+    @Published var timeLapseDurationSeconds: Int {
+        didSet { defaults.set(timeLapseDurationSeconds, forKey: Keys.timeLapseDurationSeconds) }
     }
 
     var lastCaptureRect: CGRect? {
@@ -114,5 +165,12 @@ final class Settings: ObservableObject {
         self.copyToClipboard = defaults.object(forKey: Keys.copyToClipboard) as? Bool ?? true
         self.playSound = defaults.object(forKey: Keys.playSound) as? Bool ?? true
         self.showDockIcon = defaults.object(forKey: Keys.showDockIcon) as? Bool ?? false
+        self.timeLapseSource = TimeLapseSource(rawValue: defaults.string(forKey: Keys.timeLapseSource) ?? "") ?? .fullScreen
+        self.timeLapseIntervalHours = defaults.object(forKey: Keys.timeLapseIntervalHours) as? Int ?? 0
+        self.timeLapseIntervalMinutes = defaults.object(forKey: Keys.timeLapseIntervalMinutes) as? Int ?? 0
+        self.timeLapseIntervalSeconds = defaults.object(forKey: Keys.timeLapseIntervalSeconds) as? Int ?? 1
+        self.timeLapseDurationHours = defaults.object(forKey: Keys.timeLapseDurationHours) as? Int ?? 0
+        self.timeLapseDurationMinutes = defaults.object(forKey: Keys.timeLapseDurationMinutes) as? Int ?? 0
+        self.timeLapseDurationSeconds = defaults.object(forKey: Keys.timeLapseDurationSeconds) as? Int ?? 5
     }
 }

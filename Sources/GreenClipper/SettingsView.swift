@@ -10,6 +10,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 saveSection
                 behaviorSection
+                timeLapseSection
                 shortcutsSection
             }
             .padding(20)
@@ -134,7 +135,40 @@ struct SettingsView: View {
         .labeledContentStyle(.rightAligned)
     }
 
+    // MARK: - Time-Lapse Section
 
+    private var timeLapseSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Time-Lapse")
+                .font(.headline)
+
+            LabeledContent("Source") {
+                Picker("", selection: $settings.timeLapseSource) {
+                    ForEach(TimeLapseSource.allCases) { source in
+                        Text(source.title).tag(source)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 260)
+            }
+            .labeledContentStyle(.rightAligned)
+
+            TimeIntervalFields(
+                title: "Repeat every",
+                hours: $settings.timeLapseIntervalHours,
+                minutes: $settings.timeLapseIntervalMinutes,
+                seconds: $settings.timeLapseIntervalSeconds
+            )
+
+            TimeIntervalFields(
+                title: "Repeat for",
+                hours: $settings.timeLapseDurationHours,
+                minutes: $settings.timeLapseDurationMinutes,
+                seconds: $settings.timeLapseDurationSeconds
+            )
+        }
+    }
 
     // MARK: - Shortcuts Section
 
@@ -156,6 +190,16 @@ struct SettingsView: View {
             shortcutRecorderRow(
                 label: "Capture last region",
                 name: .captureLastRegion
+            )
+
+            shortcutRecorderRow(
+                label: "Start time-lapse",
+                name: .startTimeLapse
+            )
+
+            shortcutRecorderRow(
+                label: "Stop time-lapse",
+                name: .stopTimeLapse
             )
         }
     }
@@ -246,4 +290,50 @@ struct RightAlignedLabeledContentStyle: LabeledContentStyle {
 
 extension LabeledContentStyle where Self == RightAlignedLabeledContentStyle {
     static var rightAligned: RightAlignedLabeledContentStyle { RightAlignedLabeledContentStyle() }
+}
+
+// MARK: - Time-Lapse Field Helpers
+
+struct TimeIntervalFields: View {
+    let title: String
+    @Binding var hours: Int
+    @Binding var minutes: Int
+    @Binding var seconds: Int
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 8) {
+                TimeComponentField(value: $hours, label: "hours", range: 0...99)
+                TimeComponentField(value: $minutes, label: "minutes", range: 0...59)
+                TimeComponentField(value: $seconds, label: "seconds", range: 0...59)
+            }
+        }
+        .labeledContentStyle(.rightAligned)
+    }
+}
+
+struct TimeComponentField: View {
+    @Binding var value: Int
+    let label: String
+    let range: ClosedRange<Int>
+
+    private var clampedBinding: Binding<Int> {
+        Binding(
+            get: { value },
+            set: { value = min(max($0, range.lowerBound), range.upperBound) }
+        )
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            TextField("", value: clampedBinding, format: .number)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 50)
+                .multilineTextAlignment(.center)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
 }
